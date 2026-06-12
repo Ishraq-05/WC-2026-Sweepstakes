@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚽ World Cup Sweepstakes 2026</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(160deg, #0d1b2a 0%, #1b2d45 60%, #0d2137 100%);
+            min-height: 100vh;
+            color: #e8eaf0;
+            padding-bottom: 50px;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            text-align: center;
+            padding: 40px 20px 24px;
+            background: rgba(0,0,0,0.25);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 28px;
+        }
+        .header h1 {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+        .gold { color: #FFD700; }
+        .subtitle { color: #7a8fa6; margin-top: 6px; font-size: 0.95rem; }
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            font-size: 0.82rem;
+            color: #5a7a96;
+        }
+        .dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: blink 2s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+        /* ── LEADERBOARD ── */
+        .leaderboard {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 22px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.035);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .card:hover { background: rgba(255,255,255,0.06); transform: translateY(-1px); }
+        .card.rank-1 { border-color: rgba(255,215,0,0.4); background: rgba(255,215,0,0.06); }
+        .card.rank-2 { border-color: rgba(192,192,192,0.25); }
+        .card.rank-3 { border-color: rgba(205,127,50,0.25); }
+
+        .rank { font-size: 1.5rem; width: 44px; text-align: center; flex-shrink: 0; }
+
+        .info { flex: 1; min-width: 0; }
+        .owner-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+        .teams { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip {
+            font-size: 0.76rem;
+            padding: 3px 11px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            white-space: nowrap;
+        }
+
+        .score-col { text-align: right; flex-shrink: 0; }
+        .pts-num {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #FFD700;
+            line-height: 1;
+        }
+        .pts-label {
+            font-size: 0.65rem;
+            letter-spacing: 1.5px;
+            color: #5a7a96;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        .breakdown {
+            font-size: 0.71rem;
+            color: #4a6a86;
+            margin-top: 7px;
+            line-height: 1.75;
+        }
+
+        /* ── CONTROLS ── */
+        .controls { text-align: center; padding: 26px 16px 10px; }
+        .refresh-btn {
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            color: #0d1b2a;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+        .refresh-btn:hover { transform: scale(1.04); }
+        .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .auto-note { color: #4a6a86; font-size: 0.78rem; margin-top: 8px; }
+
+        /* ── LEGEND ── */
+        .legend {
+            max-width: 860px;
+            margin: 24px auto 0;
+            padding: 0 16px;
+        }
+        .legend-box {
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 18px 22px;
+        }
+        .legend-title {
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #4a6a86;
+            margin-bottom: 14px;
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            gap: 8px 16px;
+        }
+        .legend-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: #7a96b0;
+        }
+        .legend-pts { color: #FFD700; font-weight: 700; }
+
+        /* ── ERROR BANNER ── */
+        .error-banner {
+            max-width: 860px;
+            margin: 0 auto 16px;
+            padding: 0 16px;
+        }
+        .error-inner {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            color: #fca5a5;
+        }
+        .error-inner a { color: #FFD700; }
+
+        /* ── MOBILE ── */
+        @media (max-width: 580px) {
+            .card { flex-wrap: wrap; padding: 14px 15px; gap: 10px; }
+            .score-col { order: -1; display: flex; align-items: baseline; gap: 8px; width: 100%; }
+            .breakdown { display: none; }
+            .pts-num { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>⚽ <span class="gold">World Cup Sweepstakes</span></h1>
+    <p class="subtitle">2026 FIFA World Cup — Live Leaderboard</p>
+    <div class="status-bar">
+        <div class="dot"></div>
+        <span id="statusText">Connecting…</span>
+    </div>
+</div>
+
+<div class="leaderboard" id="leaderboard">
+    <p style="text-align:center;color:#4a6a86;padding:50px 0;">⚽ Loading results…</p>
+</div>
+
+<div class="controls">
+    <button class="refresh-btn" id="refreshBtn" onclick="loadData()">🔄 Refresh Now</button>
+    <p class="auto-note">Auto-refreshes every 3 hours</p>
+</div>
+
+<div class="legend">
+    <div class="legend-box">
+        <p class="legend-title">📋 Scoring Rules</p>
+        <div class="legend-grid">
+            <div class="legend-row"><span>⚽ Goal scored</span><span class="legend-pts">+1 pt</span></div>
+            <div class="legend-row"><span>🤝 Draw</span><span class="legend-pts">+1 pt</span></div>
+            <div class="legend-row"><span>🏆 Win</span><span class="legend-pts">+3 pts</span></div>
+            <div class="legend-row"><span>✅ Knockout qualification</span><span class="legend-pts">+5 pts</span></div>
+            <div class="legend-row"><span>🔟 Last 16</span><span class="legend-pts">+8 pts</span></div>
+            <div class="legend-row"><span>⚔️ Quarter-Final</span><span class="legend-pts">+12 pts</span></div>
+            <div class="legend-row"><span>🌟 Semi-Final</span><span class="legend-pts">+18 pts</span></div>
+            <div class="legend-row"><span>🥈 Runner-Up</span><span class="legend-pts">+25 pts</span></div>
+            <div class="legend-row"><span>🏆 World Cup Winner</span><span class="legend-pts">+40 pts</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =============================================================
+// ⚙️  CONFIG — Edit these values
+// =============================================================
+const CONFIG = {
+    apiKey:      '55915e06489d4299ab64fa6263adbb62', // ← Replace with your key from football-data.org
+    competition: 'WC',                          // World Cup competition code
+    refreshHrs:  3,                             // Auto-refresh interval in hours
+};
+
+// =============================================================
+// 👥  PARTICIPANTS
+// =============================================================
+const PARTICIPANTS = {
+    'Nabeel':   ['Belgium',     'USA',         'Panama',       'Iraq'],
+    'Abu':      ['France',      'Iran',        'Czechia',      'Scotland'],
+    'Nasir':    ['Portugal',    'Mexico',      'Canada',       'Uzbekistan'],
+    'Shah':     ['Croatia',     'Colombia',    'Paraguay',     'Cape Verde'],
+    'Nadim':    ['Argentina',   'Senegal',     'Algeria',      'Qatar'],
+    'Yusuf':    ['Brazil',      'Switzerland', 'Norway',       'DR Congo'],
+    'Ishraq':   ['Netherlands', 'Japan',       'Sweden',       'South Africa'],
+    'Hameem':   ['England',     'Uruguay',     'Egypt',        'Jordan'],
+    'Musaddik': ['Germany',     'Ecuador',     'South Korea',  'Bosnia'],
+    'Mahir':    ['Morocco',     'Austria',     'Australia',    'Saudi Arabia'],
+    'Nahid':    ['Spain',       'Türkiye',     'Ivory Coast',  'Tunisia'],
+};
+
+// =============================================================
+// 🏅  SCORING RULES
+// =============================================================
+const SCORING = { goal: 1, draw: 1, win: 3 };
+
+// Stage bonuses — both teams earn the bonus for REACHING that round
+// For the FINAL, winner earns 'w' points, runner-up earns 'l' points
+const STAGE_BONUSES = {
+    'ROUND_OF_32':    { both: 5  },           // Knockout qualification (2026 48-team format)
+    'ROUND_OF_16':    { both: 8  },           // Last 16
+    'QUARTER_FINALS': { both: 12 },           // Quarter-Finals
+    'SEMI_FINALS':    { both: 18 },           // Semi-Finals
+    'FINAL':          { w: 40, l: 25 },       // Winner / Runner-up
+};
+
+// If the WC uses a 32-team format (no Round of 32), ROUND_OF_16 becomes the
+// knockout qualification round — change its bonus to 5 in that case.
+
+// =============================================================
+// 🔤  TEAM NAME ALIASES  (API name → our name)
+//     Add more here if the API returns unexpected spellings
+// =============================================================
+const ALIASES = {
+    'United States':                'USA',
+    'Korea Republic':               'South Korea',
+    "Côte d'Ivoire":                'Ivory Coast',
+    'Bosnia Herzegovina':           'Bosnia',
+    'Bosnia-Herzegovina':           'Bosnia',
+    'Democratic Republic of Congo': 'DR Congo',
+    'Congo DR':                     'DR Congo',
+    'Turkey':                       'Türkiye',
+    'Cape Verde Islands':           'Cape Verde',
+    'Czech Republic':               'Czechia',
+};
+
+// =============================================================
+// 🔧  CORE LOGIC
+// =============================================================
+
+function resolve(name) {
+    return ALIASES[name] || name;
+}
+
+function findOwner(teamName) {
+    const n = resolve(teamName).toLowerCase();
+    for (const [owner, teams] of Object.entries(PARTICIPANTS)) {
+        if (teams.some(t => t.toLowerCase() === n)) return owner;
+    }
+    return null;
+}
+
+function initScores() {
+    const out = {};
+    for (const owner of Object.keys(PARTICIPANTS)) {
+        out[owner] = { goals: 0, wins: 0, draws: 0, stageBonus: 0, bonusLog: [], total: 0 };
+    }
+    return out;
+}
+
+// Returns effective goal counts — uses extra time total if played
+function effectiveGoals(match) {
+    const et = match.score?.extraTime;
+    const ft = match.score?.fullTime;
+    // football-data.org: extraTime = cumulative total (includes 90min goals)
+    if (et?.home != null) return { home: et.home, away: et.away };
+    return { home: ft?.home ?? 0, away: ft?.away ?? 0 };
+}
+
+// Determines match winner — accounts for penalty shootouts
+function matchOutcome(match) {
+    const goals = effectiveGoals(match);
+    const pen   = match.score?.penalties;
+    if (pen?.home != null) return pen.home > pen.away ? 'home' : 'away';
+    if (goals.home > goals.away) return 'home';
+    if (goals.away > goals.home) return 'away';
+    return 'draw';
+}
+
+function stageName(stage) {
+    return {
+        ROUND_OF_32:    'Round of 32',
+        ROUND_OF_16:    'Last 16',
+        QUARTER_FINALS: 'Quarter-Finals',
+        SEMI_FINALS:    'Semi-Finals',
+        FINAL:          'Final',
+    }[stage] || stage;
+}
+
+function processMatches(matches, scores) {
+    const awarded = new Set(); // prevents duplicate stage bonus awards
+
+    for (const match of matches) {
+        if (match.status !== 'FINISHED') continue;
+
+        const home    = resolve(match.homeTeam?.name ?? '');
+        const away    = resolve(match.awayTeam?.name ?? '');
+        const goals   = effectiveGoals(match);
+        const outcome = matchOutcome(match);
+        const stage   = match.stage;
+
+        const homeOwner = findOwner(home);
+        const awayOwner = findOwner(away);
+
+        // Goals
+        if (homeOwner) scores[homeOwner].goals += goals.home;
+        if (awayOwner) scores[awayOwner].goals += goals.away;
+
+        // Win / Draw
+        if (outcome === 'home')      { if (homeOwner) scores[homeOwner].wins++; }
+        else if (outcome === 'away') { if (awayOwner) scores[awayOwner].wins++; }
+        else {
+            if (homeOwner) scores[homeOwner].draws++;
+            if (awayOwner) scores[awayOwner].draws++;
+        }
+
+        // Stage bonuses
+        const cfg = STAGE_BONUSES[stage];
+        if (!cfg) continue;
+
+        if (cfg.both) {
+            [[home, homeOwner], [away, awayOwner]].forEach(([team, owner]) => {
+                const key = `${team}::${stage}`;
+                if (owner && !awarded.has(key)) {
+                    awarded.add(key);
+                    scores[owner].stageBonus += cfg.both;
+                    scores[owner].bonusLog.push(`${team} → ${stageName(stage)} (+${cfg.both})`);
+                }
+            });
+        }
+
+        if (stage === 'FINAL') {
+            const winTeam  = outcome === 'home' ? home  : away;
+            const loseTeam = outcome === 'home' ? away  : home;
+            const winOwner  = findOwner(winTeam);
+            const loseOwner = findOwner(loseTeam);
+            if (winOwner)  {
+                scores[winOwner].stageBonus  += cfg.w;
+                scores[winOwner].bonusLog.push(`${winTeam} 🏆 World Cup Winner (+${cfg.w})`);
+            }
+            if (loseOwner) {
+                scores[loseOwner].stageBonus += cfg.l;
+                scores[loseOwner].bonusLog.push(`${loseTeam} 🥈 Runner-Up (+${cfg.l})`);
+            }
+        }
+    }
+
+    // Compute totals
+    for (const s of Object.values(scores)) {
+        s.total = (s.goals * SCORING.goal)
+                + (s.wins  * SCORING.win)
+                + (s.draws * SCORING.draw)
+                + s.stageBonus;
+    }
+}
+
+// =============================================================
+// 🎨  RENDER
+// =============================================================
+const RANK_ICONS = ['🥇','🥈','🥉'];
+
+function renderLeaderboard(scores) {
+    const sorted = Object.entries(scores)
+        .sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]));
+
+    const container = document.getElementById('leaderboard');
+    container.innerHTML = '';
+
+    sorted.forEach(([owner, s], i) => {
+        const rank     = i + 1;
+        const rankIcon = RANK_ICONS[i] ?? `#${rank}`;
+        const teams    = PARTICIPANTS[owner];
+
+        const chips = teams.map(t => `<span class="chip">${t}</span>`).join('');
+
+        const breakdownLines = [
+            `⚽ ${s.goals} goals &nbsp;·&nbsp; +${s.goals * SCORING.goal} pts`,
+            `🏆 ${s.wins} wins &nbsp;·&nbsp; +${s.wins * SCORING.win} pts`,
+            `🤝 ${s.draws} draws &nbsp;·&nbsp; +${s.draws * SCORING.draw} pts`,
+            ...s.bonusLog.map(b => `⭐ ${b}`),
+        ].join('<br>');
+
+        const card = document.createElement('div');
+        card.className = `card rank-${rank <= 3 ? rank : 'other'}`;
+        card.innerHTML = `
+            <div class="rank">${rankIcon}</div>
+            <div class="info">
+                <div class="owner-name">${owner}</div>
+                <div class="teams">${chips}</div>
+            </div>
+            <div class="score-col">
+                <div class="pts-num">${s.total}</div>
+                <div class="pts-label">pts</div>
+                <div class="breakdown">${breakdownLines}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// =============================================================
+// 🌐  FETCH & LOAD
+// =============================================================
+async function loadData() {
+    const btn    = document.getElementById('refreshBtn');
+    const status = document.getElementById('statusText');
+
+    btn.disabled    = true;
+    btn.textContent = '⏳ Loading…';
+    status.textContent = 'Fetching latest results…';
+    document.querySelectorAll('.error-banner').forEach(e => e.remove());
+
+    try {
+        const res = await fetch(
+            `https://api.football-data.org/v4/competitions/${CONFIG.competition}/matches`,
+            { headers: { 'X-Auth-Token': CONFIG.apiKey } }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data   = await res.json();
+        const scores = initScores();
+        processMatches(data.matches || [], scores);
+        renderLeaderboard(scores);
+
+        const t = new Date();
+        status.textContent = `Updated ${t.toLocaleString('en-GB', {
+            day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+        })} · Next refresh in ${CONFIG.refreshHrs}h`;
+
+    } catch (err) {
+        console.error('Fetch error:', err);
+        status.textContent = '⚠️ Live data unavailable';
+
+        document.getElementById('leaderboard').insertAdjacentHTML('beforebegin', `
+            <div class="error-banner">
+                <div class="error-inner">
+                    ⚠️ Couldn't load live data — check your API key is set correctly.<br>
+                    <small>Get a free key at: <a href="https://www.football-data.org/" target="_blank">football-data.org</a></small>
+                </div>
+            </div>
+        `);
+        renderLeaderboard(initScores());
+    }
+
+    btn.disabled    = false;
+    btn.textContent = '🔄 Refresh Now';
+}
+
+// =============================================================
+// 🚀  START
+// =============================================================
+loadData();
+setInterval(loadData, CONFIG.refreshHrs * 60 * 60 * 1000);
+</script>
+</body>
+</html>
